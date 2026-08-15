@@ -105,6 +105,9 @@ app.use("/listings",listingRouter);//use the listing routes for any path that st
 app.use("/listings/:id/reviews",reviewRouter);
 app.use("/",userRouter);
 
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 
 app.all("*",(req,res,next) => {
     next(new ExpressError(404,"Page Not Found"));
@@ -117,6 +120,7 @@ app.use((err,req,res,next) => {
     //res.status(statusCode).send(message);
 });
 
-app.listen(8080,() => {
-    console.log("Server is listening to port 8080");
+const port = process.env.PORT || 8080;
+app.listen(port,() => {
+    console.log(`Server is listening on port ${port}`);
     });
