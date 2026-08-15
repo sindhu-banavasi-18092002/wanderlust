@@ -140,4 +140,4 @@ This is a full-stack travel listing platform (similar to Airbnb) that allows use
 
 ---
 
-You can add this content to your `README.md` file to document your project comprehensively!
+You can add this content to your `README.md` file to document your project comprehensively!.
