@@ -116,8 +116,15 @@ app.all("*",(req,res,next) => {
 
 app.use((err,req,res,next) => {
     let {statusCode=500,message="Something went wrong"}=err;
-    res.status(statusCode).render("error.ejs",{message});
-    //res.status(statusCode).send(message);
+    if (statusCode >= 500) {
+        console.error("Request failed", { name: err.name, code: err.code });
+    }
+    res.status(statusCode).render("error.ejs", {
+        message: statusCode >= 500 ? "Something went wrong" : message,
+        currUser: req.user,
+        success: res.locals.success || [],
+        error: res.locals.error || [],
+    });
 });
 
 const port = process.env.PORT || 8080;
