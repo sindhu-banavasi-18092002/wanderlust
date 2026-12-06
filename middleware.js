@@ -1,3 +1,4 @@
+const mongoose=require("mongoose");
 const Listing=require("./models/listing");
 const Review=require("./models/review");
 const ExpressError=require("./utils/ExpressError.js");
@@ -5,7 +6,7 @@ const{listingSchema,reviewSchema}=require("./schema.js");
 
 module.exports.isLoggedIn=(req,res,next)=>{
 if(!req.isAuthenticated()){
-    req.session.redirectUrl=req.originalUrl;
+    if (req.method === "GET") req.session.redirectUrl=req.originalUrl;
     req.flash("error","you must be loged in to create listing!");
     return res.redirect("/login");
 }
@@ -20,8 +21,10 @@ next();
 };
 module.exports.isOwner=async(req,res,next)=>{
     let {id}=req.params;  
-    let listing = await Listing.findById(id).populate("owner");
-    if(!listing.owner._id.equals(res.locals.currUser._id)){
+    if (!mongoose.isObjectIdOrHexString(id)) throw new ExpressError(404,"Listing not found");
+    const listing = await Listing.findById(id).select("owner");
+    if (!listing) throw new ExpressError(404,"Listing not found");
+    if(!listing.owner?.equals(req.user._id)){
         req.flash("error","you are not the owner of this listing");
         return res.redirect(`/listings/${id}`);
 }
@@ -49,8 +52,13 @@ module.exports.validateReview=(req,res,next)=>{
     };
 module.exports.isReviewAuthor=async(req,res,next)=>{
     let {id,reviewId}=req.params;
-    let review=await Review.findById(reviewId);
-    if(!review.author.equals(res.locals.currUser._id)){
+    if (!mongoose.isObjectIdOrHexString(id) || !mongoose.isObjectIdOrHexString(reviewId)) {
+        throw new ExpressError(404,"Review not found");
+    }
+    const listing=await Listing.exists({_id:id,reviews:reviewId});
+    const review=listing && await Review.findById(reviewId).select("author");
+    if (!review) throw new ExpressError(404,"Review not found");
+    if(!review.author?.equals(req.user._id)){
         req.flash("error","you are not the author of this review");
         return res.redirect(`/listings/${id}`);
     }

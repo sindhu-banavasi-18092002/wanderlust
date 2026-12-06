@@ -25,7 +25,9 @@ if (!dbUrl || !process.env.SECRET) {
     console.error("ATLASDB_URL and SECRET must be configured.");
     process.exit(1);
 }
-const databaseConnection = mongoose.connect(dbUrl);
+const databaseConnection = mongoose.connect(dbUrl, { serverSelectionTimeoutMS: 10000 });
+const behindRenderProxy = process.env.RENDER === "true";
+if (behindRenderProxy) app.set("trust proxy", 1);
 
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));//setting the path for views folder
@@ -52,7 +54,8 @@ databaseConnection.then(() => {
         resave:false,
         saveUninitialized:false,
         cookie:{
-            expires:Date.now() + 7*24*60*60*1000,
+            secure:behindRenderProxy,
+            sameSite:"lax",
             maxAge:7*24*60*60*1000,
             httpOnly:true,
         },
@@ -65,6 +68,9 @@ databaseConnection.then(() => {
 
 
 
+    app.get("/healthz", (req, res) => {
+        res.sendStatus(mongoose.connection.readyState === 1 ? 200 : 503);
+    });
     app.use(session(sessionOptions));
     app.use(flash());
 
@@ -121,7 +127,7 @@ databaseConnection.then(() => {
     });
 
     const port = process.env.PORT || 8080;
-    app.listen(port, () => {
+    app.listen(port, "0.0.0.0", () => {
         console.log(`Server is listening on port ${port}`);
     });
 }).catch(err => {
