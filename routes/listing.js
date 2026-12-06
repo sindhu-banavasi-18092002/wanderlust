@@ -1,12 +1,11 @@
 const express=require("express");
 const router = express.Router();
 const wrapAsync=require("../utils/wrapAsync.js");
-const Listing=require("../models/listing.js");
 const {isLoggedIn,isOwner,validateListing}=require("../middleware.js");
 const listingController=require("../controllers/listings.js");
 const multer  = require("multer")
 const {storage}=require("../cloudConfig.js");
-const upload = multer({storage});
+const upload = multer({storage, limits:{fileSize:10 * 1024 * 1024, files:1}});
 
 router
 .route("/")
@@ -26,21 +25,21 @@ router
 .get(wrapAsync(listingController.showListing))
 .put(
     isLoggedIn,
-    isOwner,
-    upload.single("listing[image]"),
+    wrapAsync(isOwner),
+    upload.single("listing[image][url]"),
     validateListing,
     wrapAsync(listingController.updateListing)
 )
 .delete(
     isLoggedIn,
-    isOwner,
+    wrapAsync(isOwner),
     wrapAsync(listingController.destroyListing)
 );    
 
 //Edit route
 router.get("/:id/edit",
     isLoggedIn,
-    isOwner,
+    wrapAsync(isOwner),
     wrapAsync(listingController.renderEditForm)
 );
 
