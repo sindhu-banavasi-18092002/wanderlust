@@ -1,0 +1,21 @@
+services:
+  - type: web
+    runtime: node
+    name: majorproject
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /listings
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SECRET
+        generateValue: true
+      - key: ATLASDB_URL
+        sync: false
+      - key: CLOUD_NAME
+        sync: false
+      - key: CLOUD_API_KEY
+        sync: false
+      - key: CLOUD_API_SECRET
+        sync: false
