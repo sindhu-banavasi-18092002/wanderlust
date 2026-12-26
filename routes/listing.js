@@ -26,21 +26,21 @@ router
 .get(wrapAsync(listingController.showListing))
 .put(
     isLoggedIn,
-    isOwner,
-    upload.single("listing[image]"),
+    wrapAsync(isOwner),
+    upload.single("listing[image][url]"),
     validateListing,
     wrapAsync(listingController.updateListing)
 )
 .delete(
     isLoggedIn,
-    isOwner,
+    wrapAsync(isOwner),
     wrapAsync(listingController.destroyListing)
 );    
 
 //Edit route
 router.get("/:id/edit",
     isLoggedIn,
-    isOwner,
+    wrapAsync(isOwner),
     wrapAsync(listingController.renderEditForm)
 );
 

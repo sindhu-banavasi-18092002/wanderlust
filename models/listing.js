@@ -28,7 +28,7 @@ const listingSchema=new Schema({
 
 listingSchema.post("findOneAndDelete",async(listing)=>{
     if(listing){
-    await Review.deleteMany({_id:{$in:listing._reviews}});//delete all reviews associated with the listing that is being deleted
+    await Review.deleteMany({_id:{$in:listing.reviews}});//delete all reviews associated with the listing that is being deleted
     }
 });
 const Listing=mongoose.model("Listing",listingSchema);
