@@ -3,6 +3,28 @@ require("dotenv").config();
 }
 const express=require("express");
 const app=express();
+app.disable("x-powered-by");
+// Keep credentials and posts on this origin. Only the local scripts and
+// the integrity-checked Bootstrap bundle run on pages with visitor content.
+app.use((req, res, next) => {
+    res.set({
+        "Content-Security-Policy": [
+            "default-src 'self'",
+            "base-uri 'none'",
+            "object-src 'none'",
+            "frame-ancestors 'none'",
+            "form-action 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+            "img-src 'self' https: data:"
+        ].join("; "),
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY"
+    });
+    next();
+});
 const mongoose=require("mongoose");
 const path=require("path");
 const methodOverride=require("method-override");
