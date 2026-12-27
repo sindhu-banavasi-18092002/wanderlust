@@ -3,12 +3,14 @@
     <div class="col-8 offset-2">
             <h3> <%= listing.title %></h3>
     </div>        
-            <div class="card col-6 offset-3 show-card listing-card">          
-<img 
-     src="<%= listing.image?.url %>" 
+            <div class="card col-12 col-md-6 offset-md-3 show-card listing-card">
+<% if (listing.image?.url) { %>
+<img
+     src="<%= listing.image.url %>"
      class="card-img-top show-img" 
-     alt="listing-image"
+     alt="<%= listing.title %>"
   />
+<% } %>
 <div class="card-body">
     <p class="card-text">Owned by <i> <%=listing.owner ? listing.owner.username : "Unknown"%> </i></p> 
         <br/>
@@ -18,41 +20,35 @@
              <p class="card-text">  <%= listing.country %></p>
    </div>
    </div>
-</br>
+<br>
 
 <% if(currUser&&listing.owner&&listing.owner._id.equals(currUser._id)) {%>
-      <div class="btns">
+      <div class="btns col-12 col-md-6 offset-md-3 gap-3">
             <a href="/listings/<%= listing._id %>/edit" 
-                class="btn btn-dark offset-3 edit-btn"
+                class="btn btn-dark edit-btn"
                 >Edit</a
                 >
             <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-                <button class="btn btn-dark offset-5">Delete</button>
+                <button class="btn btn-dark">Delete</button>
             </form>
         </div>
 <%}%>
-        <div class="col-8 offset-3 mb-3">
+        <div class="col-12 col-md-8 offset-md-2 mb-3">
             <hr/>
             <% if(currUser){%>
             <h4>Leave a Review</h4>
-             <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
+             <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation">
 
              <div class="mb-3 mt-3">
              <fieldset class="starability-slot">
-            <input 
-            type="radio"
-            id="no-rate"
-            class="input-no-rate" 
-            name="review[rating]"
-            value="1"
-            checked 
-            aria-label="No rating."
-            />
+            <legend class="visually-hidden">Select a rating</legend>
+            <input type="radio" id="no-rate" class="input-no-rate"
+                   name="review[rating]" value="" disabled checked aria-label="No rating">
 
 
             <input
             type="radio"
-            id="first-rate1"
+            id="first-rate1" required
             name="review[rating]" 
             value="1" 
             />
@@ -97,14 +93,15 @@
                      <div class="invalid-feedback">
                         Please add some comments for review. 
                 </div>
+                </div>
                 <button class="btn btn-outline-dark">Submit</button>
         </form>
         <%}%>
         <p><b>All Reviews</b></p>
         <div class="row">
-        <% for(review of listing.reviews){ %>
+        <% for(const review of listing.reviews){ %>
         
-            <div class="card  col-5 ms-3 mb-3">
+            <div class="card col-12 col-md-5 ms-md-3 mb-3">
                   <div class="card-body">
                     <h5 class="card-title">@<%=review.author ? review.author.username : "Unknown"%></h5>
                     <p
@@ -115,23 +112,16 @@
                     <p class="card-text"><%=review.rating%> stars</p>
                      
                   </div>
+                  <% if (currUser && review.author && review.author._id.equals(currUser._id)) { %>
                   <form class="mb-3"
                    method="POST"
                     action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
                     <button class="btn btn-sm btn-dark"> Delete</button>
                   </form>
+                  <% } %>
             </div>
                                 
 <% } %>
 </div>
 </div>
 </div>
-
-
-            
-
- 
-
-
-
-    

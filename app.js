@@ -27,45 +27,24 @@ if(!dbUrl || !process.env.SECRET){
     process.exit(1);
 }
 
-//connect to the database first, start the server only when the connection works
-main()
-.then(() =>{
-    console.log("connected to DB");
-    const port = process.env.PORT || 8080;
-    app.listen(port,() => {
-        console.log(`Server is listening on port ${port}`);
+if (require.main === module) {
+    // Do not accept traffic until the database is ready.
+    mongoose.connect(dbUrl, {serverSelectionTimeoutMS:15000}).then(() => {
+        console.log("connected to DB");
+        const port = process.env.PORT || 8080;
+        app.listen(port, () => console.log("Server is listening on port " + port));
+    }).catch(err => {
+        explainDbError(err);
+        process.exit(1);
     });
-})
-.catch((err) =>{
-    explainDbError(err);
-    process.exit(1);
-});
-async function main(){
-    await mongoose.connect(dbUrl,{serverSelectionTimeoutMS:15000});
 }
 
-//prints the real reason why MongoDB could not be reached
-function explainDbError(err){
-    const reasons=[err.message];
-    if(err.reason && err.reason.servers){
-        for(const server of err.reason.servers.values()){
-            if(server.error) reasons.push(server.error.message);
-        }
-    }
-    const text=reasons.join("\n");
-    console.error("\nCOULD NOT CONNECT TO MONGODB, so the server was not started.");
-    if(/ENOTFOUND|EAI_AGAIN|querySrv/.test(text)){
-        console.error("Reason: the database address was not found. The Atlas cluster is probably paused or deleted (or there is no internet/DNS). Open cloud.mongodb.com and press Resume on the cluster.");
-    }
-    else if(/auth/i.test(text)){
-        console.error("Reason: wrong database username or password in ATLASDB_URL. Check Database Access in Atlas.");
-    }
-    else{
-        console.error("Reason: the cluster did not accept the connection. Usually your current IP address is not allowed. Add it under Network Access in Atlas.");
-    }
-    console.error("Details:\n"+[...new Set(reasons)].join("\n"));
+// Do not print database URLs or connection objects to the service logs.
+function explainDbError(err) {
+    const reason = /ENOTFOUND|EAI_AGAIN|querySrv/.test(err.message) ? "DNS lookup failed"
+        : /auth/i.test(err.message) ? "authentication failed" : "connection unavailable";
+    console.error("Could not start the database connection:", reason);
 }
-
 
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));//setting the path for views folder
@@ -84,27 +63,20 @@ touchAfter:24*3600,
 
 
 store.on("error",(err) =>{
-    console.log("ERROR in MONGO SESSION STORE",err);
+    console.error("Session store error:",err.name);
 });
 
 const sessionOptions={
     store,
     secret:process.env.SECRET,
     resave:false,
-    saveUninitialized:true,
+    saveUninitialized:false,
     cookie:{
-        expires:Date.now() + 7*24*60*60*1000,
+        sameSite:"lax",
         maxAge:7*24*60*60*1000,
         httpOnly:true,
     },
 };
-
-//app.get("/",(req,res) => {// basic api
-  //  res.send("Hi, I am root");
-    //});
-
-
-
 
 //default values, so that the error page can always be rendered
 app.use((req,res,next)=>{
@@ -125,22 +97,17 @@ passport.serializeUser(User.serializeUser());//storing the  information of user 
 passport.deserializeUser(User.deserializeUser());
 
 app.use((req,res,next)=>{
-    res.locals.success=req.flash("success");
-    res.locals.error=req.flash("error");
+    if(req.session.flash){
+        res.locals.success=req.flash("success");
+        res.locals.error=req.flash("error");
+    }
     res.locals.currUser=req.user;
     next();
 });
 
-//app.get("/demouser",async(req,res)=>{
-
-  //  let fakeUser=new User({
-    //email:"student@gmail.com",
-   // username:"delta-student"
-//});
- //let registeredUser= await User.register(fakeUser,"helloworld");
- //res.send(registeredUser);
-//});
-
+app.get(["/privacy", "/terms"], (req, res) => {
+    res.render("information.ejs", {privacy: req.path === "/privacy"});
+});
 
 app.use("/listings",listingRouter);//use the listing routes for any path that starts with "/"
 app.use("/listings/:id/reviews",reviewRouter);
@@ -156,13 +123,25 @@ app.all("*",(req,res,next) => {
 });
 
 app.use((err,req,res,next) => {
+    if (res.headersSent) return next(err);
     if(err.name==="CastError"){//invalid id in the url
         err=new ExpressError(404,"Page Not Found");
     }
     let {statusCode=500,message="Something went wrong"}=err;
+    if (!Number.isInteger(statusCode) || statusCode < 400 || statusCode > 599) statusCode=500;
+    if (err.name === "ValidationError") {
+        statusCode=400;
+        message="Please check the form and try again.";
+    }
     if(statusCode>=500){
-        console.error(err);//show the real error in the terminal
+        console.error("Request failed",req.method,err.name);
+        message="Something went wrong. Please try again later.";
+    }
+    if (err.name === "MulterError") {
+        statusCode=400;
+        message="Please use a single JPEG or PNG image up to 5 MB.";
     }
     res.status(statusCode).render("error.ejs",{message});
-    //res.status(statusCode).send(message);
 });
+
+module.exports = app;

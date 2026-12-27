@@ -6,7 +6,17 @@ const {isLoggedIn,isOwner,validateListing}=require("../middleware.js");
 const listingController=require("../controllers/listings.js");
 const multer  = require("multer")
 const {storage}=require("../cloudConfig.js");
-const upload = multer({storage});
+const ExpressError = require("../utils/ExpressError");
+const upload = multer({
+    storage,
+    limits: {fileSize: 5 * 1024 * 1024, files: 1},
+    fileFilter(req, file, done) {
+        if (!["image/jpeg", "image/png"].includes(file.mimetype)) {
+            return done(new ExpressError(400, "Please upload a JPEG or PNG image."));
+        }
+        done(null, true);
+    }
+});
 
 router
 .route("/")
