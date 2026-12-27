@@ -1,32 +1,20 @@
-<% layout("/layouts/boilerplate")%>
-
-<div class="row mt-3">
-    <h1 class="col-6  offset-3">Login</h1>
-    <div class="col-6 offset-3">
-<form action="/login" method="POST" class="needs-validation" novalidate>
-            <div class="mb-3">
-            <label for="username" class="form-label">Username</label>
-            <input 
-            name="username" 
-            id="username"
-            type="text" 
-            class="form-control"
-            required
-            />
-          </div>
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input 
-            name="password" 
-            id="password"
-            type="password" 
-            class="form-control"
-            required
-            />
-          </div>
-          <button class="btn btn-success">Login</button>
-
-
-</form>
+<% layout("/layouts/boilerplate") %>
+<section class="mx-auto py-4" style="max-width:28rem">
+  <h1 class="h3">Log in to Wanderlust</h1>
+  <p class="text-body-secondary" id="account-info">Use only your Wanderlust demo account. Never enter a password from another website.</p>
+  <form action="/login" method="post" class="needs-validation" aria-describedby="account-info" novalidate>
+    <div class="mb-3">
+      <label for="username" class="form-label">Username</label>
+      <input type="text" class="form-control" name="username" id="username" autocomplete="username" required>
     </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input type="password" class="form-control" name="password" id="password" autocomplete="current-password" required>
     </div>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <button type="submit" class="btn btn-success">Log in</button>
+      <a class="text-dark" href="/listings">Browse as a guest</a>
+    </div>
+  </form>
+  <p class="mt-3 small"><a class="text-dark" href="/privacy">How account data is stored</a></p>
+</section>

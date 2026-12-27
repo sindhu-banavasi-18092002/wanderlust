@@ -1,46 +1,24 @@
-<% layout("/layouts/boilerplate")%>
-
-<div class="row mt-3">
-    <h1 class="col-6  offset-3">SignUp on Wanderlust</h1>
-    <div class="col-6 offset-3">
-<form action="/signup" method="POST" class="needs-validation" novalidate>
-            <div class="mb-3">
-            <label for="username" class="form-label">Username</label>
-            <input 
-            name="username" 
-            id="username"
-            type="text" 
-            class="form-control"
-            required
-            />
-          <div class="valid-feedback">looks good!</div>
-          </div>
-
-          <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input 
-            name="email" 
-            id="email"
-            type="email" 
-            class="form-control"
-            required
-            />
-
-          </div>
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input 
-            name="password" 
-            id="password"
-            type="password" 
-            class="form-control"
-            required
-            />
-
-          </div>
-          <button class="btn btn-success"> Signup</button>
-
-
-</form>
+<% layout("/layouts/boilerplate") %>
+<section class="mx-auto py-4" style="max-width:28rem">
+  <h1 class="h3">Create a demo account</h1>
+  <p class="text-body-secondary" id="account-info">Use a made-up username, a sample email such as traveller@example.com and a unique password just for this demo.</p>
+  <form action="/signup" method="post" class="needs-validation" aria-describedby="account-info" novalidate>
+    <div class="mb-3">
+      <label for="username" class="form-label">Username</label>
+      <input type="text" class="form-control" name="username" id="username" autocomplete="username" required>
     </div>
+    <div class="mb-3">
+      <label for="email" class="form-label">Demo email</label>
+      <input type="email" class="form-control" name="email" id="email" placeholder="traveller@example.com" autocomplete="off" required>
     </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input type="password" class="form-control" name="password" id="password" autocomplete="new-password" required>
+    </div>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <button type="submit" class="btn btn-success">Sign up</button>
+      <a class="text-dark" href="/listings">Browse as a guest</a>
+    </div>
+  </form>
+  <p class="mt-3 small"><a class="text-dark" href="/privacy">How account data is stored</a></p>
+</section>
