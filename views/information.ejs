@@ -1,0 +1,21 @@
+<% layout("/layouts/boilerplate") %>
+<article class="col-md-8 mx-auto py-5">
+  <% if (privacy) { %>
+    <h1>Privacy</h1>
+    <p>Wanderlust stores your username, email address and a password hash when you sign up.
+       A session cookie keeps you signed in and carries messages between pages.</p>
+    <p>Your username appears with your listings and reviews. Listing details, photos,
+       ratings and comments are visible to visitors. Do not post private contact information.</p>
+    <p>MongoDB Atlas stores application data. Cloudinary hosts uploaded images.
+       The site also loads fonts and styles from external providers.</p>
+  <% } else { %>
+    <h1>Terms of use</h1>
+    <p>Wanderlust is a travel listing project. Browsing a property or posting a review
+       does not make a reservation or take a payment.</p>
+    <p>Only upload photos you have permission to use. Describe stays accurately and
+       keep reviews respectful. You can edit or delete your own listings and delete your own reviews.</p>
+    <p>Rates are per night in rupees. The optional total is an estimate using the rate
+       shown on the listings page, not a final booking price.</p>
+  <% } %>
+  <a class="btn btn-outline-dark mt-2" href="/listings">Back to listings</a>
+</article>
