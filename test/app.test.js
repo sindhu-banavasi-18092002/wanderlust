@@ -46,7 +46,7 @@ function client() {
             res.on('finish', () => {
                 const sent = res.getHeader('set-cookie');
                 if (sent) cookie = sent[0].split(';')[0];
-                resolve({status:res.statusCode, location:res.getHeader('location'),
+                resolve({status:res.statusCode, headers:res.getHeaders(), location:res.getHeader('location'),
                          html:Buffer.concat(chunks).toString()});
                 socket.destroy();
             });
@@ -204,4 +204,30 @@ test('a missing or malformed listing is handled without a server error', async t
     }));
     assert.equal((await request('/listings/invalid')).status,404);
     assert.equal((await request('/listings/'+stay._id)).location,'/listings');
+});
+
+test('demo identity, guest navigation and same-site forms on the public entry pages', async t => {
+    t.mock.method(Listing,'find',()=>({select(){return this;},lean:async()=>[stay]}));
+    const request=client();
+    const landing=await request('/');
+    assert.equal(landing.location,'/listings');
+    for (const path of [landing.location, '/login', '/signup']) {
+        const {status, html, headers}=await request(path);
+        assert.equal(status,200,path);
+        assert.match(html,/Wanderlust travel demo/);
+        assert.match(html,/Browse without an account/);
+        assert.match(html,/No bookings or payments/);
+        assert.match(headers['content-security-policy'],/form-action 'self'/);
+        assert.match(headers['content-security-policy'],/frame-ancestors 'none'/);
+        assert.equal(headers['x-content-type-options'],'nosniff');
+        assert.doesNotMatch(html,/<form[^>]+action="(https?:|\/\/)/i);
+        if (path==='/listings') {
+            assert.doesNotMatch(html,/type="password"/);
+            assert.match(html,/Cozy Beachfront Cottage/);
+        } else {
+            assert.ok(html.includes('action="'+path+'" method="post"'));
+            assert.match(html,/Browse as a guest/);
+            assert.match(html,path==='/signup' ? /traveller@example.com/ : /Never enter a password from another website/);
+        }
+    }
 });
