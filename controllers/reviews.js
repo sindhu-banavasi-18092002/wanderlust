@@ -9,7 +9,6 @@
     }
     let newReview=new Review(req.body.review);
     newReview.author=req.user._id;
-    console.log(newReview);
     listing.reviews.push(newReview);
 
     await newReview.save();
@@ -21,7 +20,13 @@
 module.exports.destroyReview=async(req,res)=>{
     let {id,reviewId}=req.params;
 
-    await Listing.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});
+    const updated = await Listing.updateOne(
+        {_id:id, reviews:reviewId}, {$pull:{reviews:reviewId}}
+    );
+    if (!updated.modifiedCount) {
+        req.flash("error", "Review not found on this listing.");
+        return res.redirect("/listings");
+    }
     await Review.findByIdAndDelete(reviewId);
     req.flash("success","Review Deleted!");
     res.redirect(`/listings/${id}`);
